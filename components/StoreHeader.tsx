@@ -74,10 +74,16 @@ export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: bo
           <div className="flex items-center gap-2">
             <Link
               href="/profile"
-              aria-label="Your profile"
-              className="w-10 h-10 rounded-full bg-butter-yellow text-forest-ink flex items-center justify-center hover:bg-blush-tint transition-colors duration-150"
+              aria-label="Sign in or view your account"
+              className="sm:hidden w-10 h-10 rounded-full bg-butter-yellow text-forest-ink flex items-center justify-center hover:bg-blush-tint transition-colors duration-150"
             >
               <User className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/profile"
+              className="hidden sm:inline-flex h-10 px-4 rounded-full bg-butter-yellow text-forest-ink items-center font-label text-sm font-semibold hover:bg-blush-tint transition-colors duration-150 -ml-1"
+            >
+              Sign in
             </Link>
             <button
               type="button"
