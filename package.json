@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "clean": "next clean"
+    "clean": "next clean",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "dev:lan:https": "next dev -H 0.0.0.0 --experimental-https"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

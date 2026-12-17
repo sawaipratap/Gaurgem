@@ -26,7 +26,7 @@ const QUERY = `
         description
         productType
         tags
-        collections(first: 1) { nodes { title } }
+        collections(first: 5) { nodes { title handle } }
         images(first: 5) { nodes { url altText } }
         variants(first: 20) {
           nodes {
@@ -49,7 +49,7 @@ interface ShopifyNode {
   description: string;
   productType: string;
   tags: string[];
-  collections: { nodes: { title: string }[] };
+  collections: { nodes: { title: string; handle: string }[] };
   images: { nodes: { url: string; altText: string | null }[] };
   variants: {
     nodes: {
@@ -64,8 +64,7 @@ interface ShopifyNode {
 
 function inferCategory(node: ShopifyNode): ProductCategory {
   const text = `${node.productType} ${node.tags.join(' ')} ${node.title}`.toLowerCase();
-  if (/bundle|trio|\bset\b|combo/.test(text)) return 'bundles';
-  if (/earring|hoop|stud|jhumk/.test(text)) return 'earrings';
+  if (/ear[\s-]?ring|hoop|stud|jhumk/.test(text)) return 'earrings';
   if (/bracelet|bangle|anklet/.test(text)) return 'bracelets';
   if (/necklace|chain|pendant|choker/.test(text)) return 'necklaces';
   if (/\bring|signet/.test(text)) return 'rings';
@@ -87,7 +86,9 @@ function mapNode(node: ShopifyNode): ProductItem {
     handle: node.handle,
     category,
     categoryLabel: (node.productType || local?.categoryLabel || category).toLowerCase(),
-    collectionName: node.collections.nodes[0]?.title || local?.collectionName || 'The Bloom Avenue Drop',
+    // Skip Shopify's built-in "Home page" collection; it's not a meaningful label.
+    collectionName:
+      node.collections.nodes.find((c) => c.handle !== 'frontpage')?.title || local?.collectionName || 'The Bloom Avenue Drop',
     title: node.title,
     shortTitle: node.title,
     priceInr: price,

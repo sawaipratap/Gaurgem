@@ -10,3 +10,4 @@ coverage/
 screens/
 .claude/
 *.tsbuildinfo
+certificates/

@@ -109,7 +109,7 @@ export function ShoppingBagView() {
               Your bag is waiting for a little sunshine
             </h2>
             <p className="font-body text-sm text-light-on-surface-variant max-w-md">
-              Explore our small-batch floral hoops, charm necklaces, and keepsake bundles.
+              Explore our small-batch floral hoops, charm necklaces, bracelets, and signet rings.
             </p>
             <Link
               href="/#bloom-collection"

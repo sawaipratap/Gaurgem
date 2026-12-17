@@ -4,11 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { BRAND_ASSETS } from '@/lib/catalog';
 import { SafeImage } from './SafeImage';
-import { useStore } from './StoreProvider';
 
 export function StoreFooter() {
-  const { products } = useStore();
-  const bundle = products.find((p) => p.category === 'bundles');
   return (
     <footer className="bg-forest-deep text-cream-paper py-12 px-4 md:px-6">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -19,9 +16,6 @@ export function StoreFooter() {
           <nav className="flex flex-col gap-1.5 text-sm text-cream-paper/90">
             <Link href="/#bloom-collection" className="hover:text-butter-yellow w-fit">
               The Bloom Avenue Collection
-            </Link>
-            <Link href={bundle ? `/products/${bundle.handle}` : '/#bloom-collection'} className="hover:text-butter-yellow w-fit">
-              Bundles of Comfort
             </Link>
             <Link href="/profile" className="hover:text-butter-yellow w-fit">
               My Profile &amp; Orders

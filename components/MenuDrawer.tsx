@@ -20,7 +20,6 @@ export function MenuDrawer() {
     const h = firstOf(c);
     return h ? [{ h, label }] : [];
   });
-  const bundleHandle = firstOf('bundles');
 
   const close = () => setIsMenuOpen(false);
 
@@ -86,11 +85,6 @@ export function MenuDrawer() {
                     ))}
                   </div>
                 </div>
-                {bundleHandle && (
-                  <Link href={`/products/${bundleHandle}`} onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                    Gift Box
-                  </Link>
-                )}
                 <Link href="/profile#wishlist" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
                   Wishlist
                 </Link>

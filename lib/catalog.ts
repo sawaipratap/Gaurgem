@@ -9,10 +9,9 @@ export const BRAND_ASSETS = {
   cherryBracelet: '/assets/stock/cherry-bracelet.jpg',
   charmNecklace: '/assets/stock/charm-necklace.jpg',
   sunburstRing: '/assets/stock/sunburst-ring.jpg',
-  bundleBox: '/assets/stock/bundle-box.jpg',
 } as const;
 
-export type ProductCategory = 'earrings' | 'bracelets' | 'necklaces' | 'rings' | 'bundles';
+export type ProductCategory = 'earrings' | 'bracelets' | 'necklaces' | 'rings';
 
 export interface ProductVariant {
   id: string;
@@ -155,34 +154,6 @@ export const PRODUCTS: ProductItem[] = [
       { id: 'size-6', label: 'Size 6 (US)', shopifyVariantId: 'gid://shopify/ProductVariant/4001' },
       { id: 'size-7', label: 'Size 7 (US)', shopifyVariantId: 'gid://shopify/ProductVariant/4002' },
       { id: 'size-8', label: 'Size 8 (US)', shopifyVariantId: 'gid://shopify/ProductVariant/4003' },
-    ],
-  },
-  {
-    id: 'prod-golden-hour-trio',
-    handle: 'golden-hour-trio-bundle',
-    category: 'bundles',
-    categoryLabel: 'bundles',
-    collectionName: 'Bundles of Comfort',
-    title: 'Golden Hour Trio',
-    shortTitle: 'Golden Hour Trio',
-    priceInr: 3199,
-    compareAtPriceInr: 3999,
-    saveBadge: 'Save 20%',
-    badge: 'Gift Box',
-    description:
-      'Petal hoops, charm chain & velvet gingham pouch — our three signature keepsakes bundled up with sweet savings and ready for gifting.',
-    materialsCare:
-      'Includes 18k gold vermeil Petal Drop Hoops, Daydream Charm Chain (18 in), and our embroidered velvet gingham travel pouch.',
-    shippingInfo:
-      'Ships complimentary in a keepsake gift box with a handwritten note card and two bonus Gaurgem flower stickers.',
-    images: [
-      { url: BRAND_ASSETS.bundleBox, alt: 'The Golden Hour Trio Bundle' },
-      { url: BRAND_ASSETS.unboxingKeepsake, alt: 'Golden Hour Trio keepsake box' },
-      { url: BRAND_ASSETS.petalHoops, alt: 'Petal Drop Hoops inside the trio' },
-    ],
-    variants: [
-      { id: 'gold-trio', label: '18k Gold Vermeil Set', shopifyVariantId: 'gid://shopify/ProductVariant/5001' },
-      { id: 'mixed-trio', label: 'Mixed Metal Set', shopifyVariantId: 'gid://shopify/ProductVariant/5002' },
     ],
   },
 ];

@@ -1,6 +1,8 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
+  // Lets other devices on the same Wi-Fi/LAN open the dev server (npm run dev:lan).
+  allowedDevOrigins: ['192.168.1.17', '*.local'],
   reactStrictMode: true,
   eslint: {
     ignoreDuringBuilds: true,

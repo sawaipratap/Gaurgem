@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ShoppingCart } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   BRAND_ASSETS,
@@ -22,7 +22,6 @@ export function HomeShopView() {
   const [reviewMessage, setReviewMessage] = useState('');
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
-  const bundleProduct = products.find((p) => p.category === 'bundles');
 
   const handleStickerTap = () => {
     setReminderIndex((prev) => (prev + 1) % FLOWER_REMINDERS.length || 1);
@@ -110,7 +109,7 @@ export function HomeShopView() {
               {categoryTiles.map((tile) => (
                 <Link
                   key={tile.label}
-                  href={`/products/${tile.handle}`}
+                  href={`/collections/${tile.label}`}
                   className="group rounded-2xl bg-cream-paper p-2.5 flex flex-col gap-2 h-full hover:-translate-y-0.5 transition-transform duration-200"
                 >
                   <div className="relative rounded-xl overflow-hidden bg-butter-yellow aspect-[3/4]">
@@ -183,64 +182,6 @@ export function HomeShopView() {
             </p>
           </div>
         </section>
-
-        {/* Collection 2: Bundles of Comfort */}
-        {bundleProduct && (
-        <section className="bg-brand-green py-12 md:py-16 px-4 md:px-6">
-          <div className="max-w-4xl mx-auto flex flex-col gap-6">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-bold text-butter-yellow">
-                bundles of comfort
-              </h2>
-              <p className="font-body text-sm font-normal text-cream-paper/85">
-                your favorite pieces, bundled up with sweet savings ;)
-              </p>
-            </div>
-
-            <article className="rounded-2xl bg-cream-paper overflow-hidden grid grid-cols-1 sm:grid-cols-2 items-center">
-              <Link href={`/products/${bundleProduct.handle}`} className="h-full block">
-                <SafeImage
-                  src={bundleProduct.images[0]?.url}
-                  alt={bundleProduct.title}
-                  className="w-full h-56 sm:h-full object-cover hover:scale-[1.02] transition-transform duration-300"
-                />
-              </Link>
-              <div className="p-6 flex flex-col gap-2.5">
-                <span className="inline-flex self-start px-3 py-0.5 rounded-full bg-blush-tint text-forest-ink font-label text-[11px] font-medium uppercase">
-                  {bundleProduct.saveBadge}
-                </span>
-                <Link
-                  href={`/products/${bundleProduct.handle}`}
-                  className="font-headline text-xl font-semibold text-forest-ink hover:underline"
-                >
-                  {bundleProduct.title}
-                </Link>
-                <p className="font-body text-sm font-normal text-light-on-surface-variant">
-                  Petal hoops, charm chain &amp; velvet gingham pouch.
-                </p>
-                <div className="flex items-center gap-2 tabular-nums">
-                  <span className="font-body text-base font-semibold text-forest-ink">
-                    {formatPrice(bundleProduct.priceInr)}
-                  </span>
-                  {bundleProduct.compareAtPriceInr && (
-                    <span className="font-body text-xs text-light-on-surface-variant line-through">
-                      {formatPrice(bundleProduct.compareAtPriceInr)}
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => addToCart(bundleProduct, bundleProduct.variants[0].label, 1, true)}
-                  className="mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-forest-deep active:scale-95 transition-all duration-150 cursor-pointer"
-                >
-                  <ShoppingCart className="w-4 h-4" />
-                  <span>Add Bundle</span>
-                </button>
-              </div>
-            </article>
-          </div>
-        </section>
-        )}
 
         {/* Tell Us How You Feel / Community Review Form */}
         <section
