@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { CustomerOrder, CustomerProfile } from '@/lib/customer-account';
 import { StoreHeader } from './StoreHeader';
 import { StoreFooter } from './StoreFooter';
+import { SignedInMarker } from './SignedInMarker';
 import { saveName } from '@/lib/account-actions';
 
 const button =
@@ -73,6 +74,7 @@ export function AccountView({
   const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
   return (
     <AccountShell>
+      <SignedInMarker firstName={profile.firstName} />
       <section className="rounded-2xl bg-cream-paper p-6 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-4">
           <div>

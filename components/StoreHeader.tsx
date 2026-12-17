@@ -15,8 +15,21 @@ export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: bo
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [signedIn, setSignedIn] = useState(false);
+  const [firstName, setFirstName] = useState('');
   useEffect(() => {
-    setSignedIn(document.cookie.split('; ').some((c) => c.startsWith('ga_in=')));
+    const read = () => {
+      const jar = document.cookie.split('; ');
+      setSignedIn(jar.some((c) => c.startsWith('ga_in=')));
+      const n = jar.find((c) => c.startsWith('ga_name='))?.slice(8) ?? '';
+      try {
+        setFirstName(decodeURIComponent(n));
+      } catch {
+        setFirstName('');
+      }
+    };
+    read();
+    window.addEventListener('ga:session', read);
+    return () => window.removeEventListener('ga:session', read);
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -87,7 +100,7 @@ export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: bo
               href="/profile"
               className="hidden sm:inline-flex h-10 px-4 rounded-full bg-butter-yellow text-forest-ink items-center font-label text-sm font-semibold hover:bg-blush-tint transition-colors duration-150 -ml-1"
             >
-              {signedIn ? 'Account' : 'Sign in'}
+              {signedIn ? (firstName ? `Hi, ${firstName}` : 'Account') : 'Sign in'}
             </Link>
             <button
               type="button"
