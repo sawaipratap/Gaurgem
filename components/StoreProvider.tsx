@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { BRAND_ASSETS, PRODUCTS, ProductItem } from '@/lib/catalog';
+import { getShopifyConfig } from '@/lib/shopify';
 
 export type CurrencyCode = 'INR' | 'USD' | 'GBP';
 
@@ -61,6 +62,7 @@ export interface LoveNote {
 }
 
 interface StoreContextValue {
+  products: ProductItem[];
   cart: CartItem[];
   giftNote: string;
   setGiftNote: (note: string) => void;
@@ -190,11 +192,20 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 
 const STORAGE_KEY = 'gaurgem_storefront_v1';
 
+// With a real Shopify store the bag starts empty (demo items have no real variants there).
+const INITIAL_CART: CartItem[] = getShopifyConfig().isConnected ? [] : DEFAULT_CART;
+
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function StoreProvider({
+  children,
+  products = PRODUCTS,
+}: {
+  children: React.ReactNode;
+  products?: ProductItem[];
+}) {
   const [hydrated, setHydrated] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>(DEFAULT_CART);
+  const [cart, setCart] = useState<CartItem[]>(INITIAL_CART);
   const [giftNote, setGiftNote] = useState('');
   const [wishlist, setWishlist] = useState<string[]>(['sunburst-pink-signet']);
   const [orders, setOrders] = useState<OrderRecord[]>(DEFAULT_ORDERS);
@@ -212,7 +223,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.cart)) setCart(parsed.cart);
+          if (Array.isArray(parsed.cart)) {
+            if (getShopifyConfig().isConnected) {
+              const valid = new Set(products.flatMap((p) => p.variants.map((v) => v.shopifyVariantId)));
+              setCart((parsed.cart as CartItem[]).filter((i) => valid.has(i.shopifyVariantId)));
+            } else {
+              setCart(parsed.cart);
+            }
+          }
           if (typeof parsed.giftNote === 'string') setGiftNote(parsed.giftNote);
           if (Array.isArray(parsed.wishlist)) setWishlist(parsed.wishlist);
           if (Array.isArray(parsed.orders) && parsed.orders.length > 0) setOrders(parsed.orders);
@@ -420,7 +438,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resetDemoSession = () => {
-    setCart(DEFAULT_CART);
+    setCart(INITIAL_CART);
     setGiftNote('');
     setWishlist(['sunburst-pink-signet']);
     setOrders(DEFAULT_ORDERS);
@@ -452,6 +470,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       value={{
         cart,
         giftNote,
+        products,
         setGiftNote,
         wishlist,
         orders,

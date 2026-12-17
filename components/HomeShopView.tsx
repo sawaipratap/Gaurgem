@@ -6,9 +6,8 @@ import { ArrowDown, ShoppingCart } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   BRAND_ASSETS,
-  CATEGORY_TILES,
   FLOWER_REMINDERS,
-  PRODUCTS,
+  buildCategoryTiles,
 } from '@/lib/catalog';
 import { SafeImage } from './SafeImage';
 import { StoreHeader } from './StoreHeader';
@@ -16,13 +15,14 @@ import { StoreFooter } from './StoreFooter';
 import { useStore } from './StoreProvider';
 
 export function HomeShopView() {
-  const { addToCart, addLoveNote, loveNotes, formatPrice } = useStore();
+  const { products, addToCart, addLoveNote, loveNotes, formatPrice } = useStore();
+  const categoryTiles = buildCategoryTiles(products);
   const [reminderIndex, setReminderIndex] = useState(0);
   const [reviewName, setReviewName] = useState('');
   const [reviewMessage, setReviewMessage] = useState('');
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
-  const bundleProduct = PRODUCTS.find((p) => p.handle === 'golden-hour-trio-bundle') || PRODUCTS[4];
+  const bundleProduct = products.find((p) => p.category === 'bundles');
 
   const handleStickerTap = () => {
     setReminderIndex((prev) => (prev + 1) % FLOWER_REMINDERS.length || 1);
@@ -103,8 +103,11 @@ export function HomeShopView() {
               </p>
             </div>
 
+            {categoryTiles.length === 0 && (
+              <p className="font-body text-sm text-cream-paper/85">New pieces are landing soon — check back shortly.</p>
+            )}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-stretch">
-              {CATEGORY_TILES.map((tile) => (
+              {categoryTiles.map((tile) => (
                 <Link
                   key={tile.label}
                   href={`/products/${tile.handle}`}
@@ -182,6 +185,7 @@ export function HomeShopView() {
         </section>
 
         {/* Collection 2: Bundles of Comfort */}
+        {bundleProduct && (
         <section className="bg-brand-green py-12 md:py-16 px-4 md:px-6">
           <div className="max-w-4xl mx-auto flex flex-col gap-6">
             <div className="flex flex-col gap-1">
@@ -196,7 +200,7 @@ export function HomeShopView() {
             <article className="rounded-2xl bg-cream-paper overflow-hidden grid grid-cols-1 sm:grid-cols-2 items-center">
               <Link href={`/products/${bundleProduct.handle}`} className="h-full block">
                 <SafeImage
-                  src={bundleProduct.images[0].url}
+                  src={bundleProduct.images[0]?.url}
                   alt={bundleProduct.title}
                   className="w-full h-56 sm:h-full object-cover hover:scale-[1.02] transition-transform duration-300"
                 />
@@ -236,6 +240,7 @@ export function HomeShopView() {
             </article>
           </div>
         </section>
+        )}
 
         {/* Tell Us How You Feel / Community Review Form */}
         <section

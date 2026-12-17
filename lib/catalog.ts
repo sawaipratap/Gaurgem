@@ -1,15 +1,15 @@
 export const BRAND_ASSETS = {
   logo: '/assets/aistudio/screen_45af185e.jpeg',
   flowerSticker: '/assets/aistudio/screen_4459c5cc.jpeg',
-  heroBanner: 'https://lh3.googleusercontent.com/aida/ALJJyrB-wcIAu9MPRYIlOKtNEAPapPZk4uCHjc4-tbjvgxkan31bM8LIdyD43dIQp7qOUTgbE8uUFQk64AU4G6_An5h6MIVrMGQKHFzrhjNX09e2EN13m7WtHj1kP12HMVF9gXZpIvbtkJatHx20dFUgMUxq2Nux6eWGimRAkc20vqjY9CH4lWTeVrF2Xy6nYxWb1eEvhaZnKYSCfSaCMqdBtb6uSkjlOecFG6gZ17kUnkB2U1tROfEHfxtHINNW1Os',
-  lifestyleBanner: 'https://lh3.googleusercontent.com/aida/ALJJyrAt8H2dYQy76i-Wm3M3izoavjkzcmahZmXiKX7gl30yT6Wl-3bGcwmG7plypjidVYJNg6bkS06xEl8MnZvmDk0O3yGdxet8o-GQIvl-j0LIq2ij3YGttq3h8rt8qmAZe0fv8rqW24ASAcDrjaiEjwc9K-lOZBs0AY38OfjDfsiL0WUh1WMLAu8atKkYtJHJVVVht6neEG_1yKSctBVXA7BgnCVjrrgt-sHrfbBzMmf8P79mclBQo-Em6J_c-BKksq0uzzA',
-  unboxingKeepsake: 'https://lh3.googleusercontent.com/aida/ALJJyrAXSntj2LojVVnQ-4j7YQrsp2bW-Fr4bVjwVtG2SAhhmGdKNWkQjMCItUUgwHoVHZNCWFDRMRi9xf864PcKaHuzhw5r1m1bov9SGGYMNsw9GJyVPvk_ZSqzuT2I5uLAHVuxKjA7_g8mhX75VJG5Zd9f0oHWqUtTGicNS4JfgE1uKWamTFqurDx90TO0xvKQItDY4_uPxJrsrPICYddCpf6tndZM_tqwro582Cx2oBzdEFc_jnplghtdhJa8eA',
-  priyaAvatar: 'https://lh3.googleusercontent.com/aida/ALJJyrCxX2-RV04CDx-BiAM52ayVJNlP3z30fyDLUEktPkfYrVU6NX7k6Ls4UpjzBAtKW39QmeA3_IzF2zmZ_2mOG0hn_x9-1QXpO8JBfbNFTEg1bbuwoTMqHBudjTEq506dMrRikiSfQf_tAVn1Ct2fTMf_oD_lFJbH4kP39Aq0S_hFnyhBoz5YMQSYrOCRspKulDMfPfEUBWCK4H0NtRumGEfjuBkI-lzOnF4azBVOSqWbAnJ0PDxpDw',
-  petalHoops: 'https://lh3.googleusercontent.com/aida/ALJJyrBwuqSMs0uZPzHWDmebBw7elFEZSqocmvhR9Hg4EmbVOj0hiC01FZAFx0XYuUO8VPBUHvW-4v_XzPHfjSgKmBa-k1Mojgbug5SpZgGz2I3XgCXVksjp8rrCL1hI88xqI_rU6oSx-gg7lZPl3YNMP2SXGNV0rH2-5AxxObHTWYiUR7acj5REvLMhI1dw0Lky0I3V0LjSNsQAv41lk6kUTc9__QRcJbCpxcGovbWOfGE_Yd4xIey_E8I7bh_B',
-  cherryBracelet: 'https://lh3.googleusercontent.com/aida/ALJJyrD--2wsd0RImb5srBHaTWe7q0EA4NjLdi8brNq72_L4YClhZB0b_j2M6GjljL4zRtK4GjRy2OaGgP6d6zuZR4W6jLBr8IL6bbdA1IWildvPfqzUTs7b8gUDKfUk9scBuwjdJvHKXqS8mIrywYBhAOGThMJetIvPhFqolqJBtQ3umbQuVdIee23RR8bLltSAgBaiCHuhNvVusrgjN7RNsfwI2aA9qW8C-_xxUf21mORmafINarPu9IYL2oZk5g0mSw',
-  charmNecklace: 'https://lh3.googleusercontent.com/aida/ALJJyrBngLlR078UVP-tR53MEheLWv5viJn2UhSrZUvBExLbPZwOnNqA1pImla6NucQTam5G5w4Aw7M6LaA96fJgVdVlTlID-SsKc-D-pHJOgzn_Ic-ANT-LcIEkLWJoFwcNlV4gr23Mdt04VGO-CA_2kuruZ4_eAEdPuNfqJk8i1qAzoVz8UZE_cTJviSak8Czl7LDv47H_4hQMV8qoM6offKJRODFxkxD3y_OHPJCR1wsGyFXIN3BkCZrHv6umb3iu',
-  sunburstRing: 'https://lh3.googleusercontent.com/aida/ALJJyrCziib8oW2zqz5PQSHt79lbnhP0zT24e7MSnnk8A2Kgcy0INxEHDAtbURRqjRBgrPpAbrlfa78Ez5avQ0ao8Rzqb28mRG5G82pTD_3UA7uIgGhudW4UYxNgDH_Bn23jLfFsr2d-HyoyCOcc0eq2GTQku_ou5x-AAPh4KAw7-NbfKw13JFchZJA97DsQoOIicgIZeq_7GT3kRPPsw75MtstqsmzcRJZcKEPw6Mx5N4dsk1j2lwEYFc88rZKJYA',
-  bundleBox: 'https://lh3.googleusercontent.com/aida/ALJJyrCAiaNRmMZNUr0Nk0m6dT42P9sQRLwT_mjQIbGlAaz27MMtB0HItRRPndEggZGKYghVWMOTLm3Ftr_YVEPz76sW8qxZBm_8RtRf0vU9W4NtyFUkUQD2ebNFifXLc9dVvBFJyyfSPu7uxQMQy80Unwym0gh95q34wYuJSMgdVvMyZGutm7izRKMXIn2La10dUnEgv-sQzQAA9aCP7YoSNjO-GvXc8pRHxYIN3eNq8xqEdMI37jLdk3-JJ5Y',
+  heroBanner: '/assets/stock/hero-banner.jpg',
+  lifestyleBanner: '/assets/stock/lifestyle-banner.jpg',
+  unboxingKeepsake: '/assets/stock/unboxing-keepsake.jpg',
+  priyaAvatar: '/assets/stock/priya-avatar.jpg',
+  petalHoops: '/assets/stock/petal-hoops.jpg',
+  cherryBracelet: '/assets/stock/cherry-bracelet.jpg',
+  charmNecklace: '/assets/stock/charm-necklace.jpg',
+  sunburstRing: '/assets/stock/sunburst-ring.jpg',
+  bundleBox: '/assets/stock/bundle-box.jpg',
 } as const;
 
 export type ProductCategory = 'earrings' | 'bracelets' | 'necklaces' | 'rings' | 'bundles';
@@ -213,6 +213,25 @@ export const CATEGORY_TILES = [
     alt: 'Rings',
   },
 ] as const;
+
+const TILE_ORDER = ['earrings', 'bracelets', 'necklaces', 'rings'] as const;
+
+export interface CategoryTile {
+  label: string;
+  handle: string;
+  image: string;
+  alt: string;
+}
+
+/** One homepage tile per category that has a product in the live (Shopify) catalog. */
+export function buildCategoryTiles(products: ProductItem[]): CategoryTile[] {
+  const tiles: CategoryTile[] = [];
+  for (const label of TILE_ORDER) {
+    const p = products.find((x) => x.category === label && x.images[0]);
+    if (p) tiles.push({ label, handle: p.handle, image: p.images[0].url, alt: label[0].toUpperCase() + label.slice(1) });
+  }
+  return tiles;
+}
 
 export const FLOWER_REMINDERS = [
   'tap the flower above for a little Gaurgem reminder',

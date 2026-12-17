@@ -4,27 +4,27 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BRAND_ASSETS, PRODUCTS } from '@/lib/catalog';
+import { BRAND_ASSETS } from '@/lib/catalog';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreProvider';
 import { MenuDrawer } from './MenuDrawer';
 import { CartDrawer } from './CartDrawer';
 
 export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: boolean }) {
-  const { bagCount, setIsMenuOpen, setIsCartOpen, formatPrice } = useStore();
+  const { products, bagCount, setIsMenuOpen, setIsCartOpen, formatPrice } = useStore();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return PRODUCTS.filter(
+    return products.filter(
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.categoryLabel.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, products]);
 
   return (
     <>

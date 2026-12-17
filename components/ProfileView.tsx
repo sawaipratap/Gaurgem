@@ -4,13 +4,14 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Settings, ShoppingBag, SlidersHorizontal, Store, User } from 'lucide-react';
-import { BRAND_ASSETS, PRODUCTS } from '@/lib/catalog';
+import { BRAND_ASSETS } from '@/lib/catalog';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreProvider';
 
 export function ProfileView() {
   const router = useRouter();
   const {
+    products,
     profile,
     orders,
     wishlist,
@@ -26,7 +27,7 @@ export function ProfileView() {
   const [city, setCity] = useState(profile.city);
   const [pinCode, setPinCode] = useState(profile.pinCode);
 
-  const wishlistedProducts = PRODUCTS.filter((p) => wishlist.includes(p.handle));
+  const wishlistedProducts = products.filter((p) => wishlist.includes(p.handle));
   const firstName = profile.name.split(' ')[0] || 'Priya';
 
   const handleSaveAddress = (e: React.FormEvent) => {

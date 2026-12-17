@@ -1,11 +1,10 @@
 import { notFound } from 'next/navigation';
-import { PRODUCTS, getProductByHandle } from '@/lib/catalog';
+import { fetchStorefrontProducts } from '@/lib/shopify';
 import { ProductDetailView } from '@/components/ProductDetailView';
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    slug: product.handle,
-  }));
+export async function generateStaticParams() {
+  const products = await fetchStorefrontProducts();
+  return products.map((product) => ({ slug: product.handle }));
 }
 
 export default async function ProductPage({
@@ -14,7 +13,8 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductByHandle(slug);
+  const products = await fetchStorefrontProducts();
+  const product = products.find((p) => p.handle === slug);
 
   if (!product) {
     notFound();

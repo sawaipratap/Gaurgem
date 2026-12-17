@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronDown, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
-import { BRAND_ASSETS, PRODUCTS, ProductItem } from '@/lib/catalog';
+import { BRAND_ASSETS, ProductItem } from '@/lib/catalog';
 import { SafeImage } from './SafeImage';
 import { CartDrawer } from './CartDrawer';
 import { useStore } from './StoreProvider';
 
 export function ProductDetailView({ product }: { product: ProductItem }) {
-  const { bagCount, addToCart, toggleWishlist, isWishlisted, formatPrice } = useStore();
+  const { products, bagCount, addToCart, toggleWishlist, isWishlisted, formatPrice } = useStore();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
@@ -18,7 +18,7 @@ export function ProductDetailView({ product }: { product: ProductItem }) {
   const selectedVariant = product.variants[selectedVariantIdx] || product.variants[0];
   const displayPriceInr = product.priceInr + (selectedVariant.priceDeltaInr || 0);
   const wishlisted = isWishlisted(product.handle);
-  const otherProducts = PRODUCTS.filter((p) => p.handle !== product.handle).slice(0, 4);
+  const otherProducts = products.filter((p) => p.handle !== product.handle).slice(0, 4);
 
   const handleAdd = () => {
     addToCart(product, selectedVariant.label, qty, true);

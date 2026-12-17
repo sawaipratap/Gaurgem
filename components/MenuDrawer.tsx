@@ -9,7 +9,18 @@ import { SafeImage } from './SafeImage';
 import { useStore } from './StoreProvider';
 
 export function MenuDrawer() {
-  const { isMenuOpen, setIsMenuOpen } = useStore();
+  const { products, isMenuOpen, setIsMenuOpen } = useStore();
+  const firstOf = (c: string) => products.find((p) => p.category === c)?.handle;
+  const subLinks = [
+    ['earrings', 'Earrings'],
+    ['rings', 'Rings'],
+    ['necklaces', 'Necklace'],
+    ['bracelets', 'Bracelets'],
+  ].flatMap(([c, label]) => {
+    const h = firstOf(c);
+    return h ? [{ h, label }] : [];
+  });
+  const bundleHandle = firstOf('bundles');
 
   const close = () => setIsMenuOpen(false);
 
@@ -68,23 +79,18 @@ export function MenuDrawer() {
                     Shop All Gems
                   </Link>
                   <div className="pl-4 flex flex-col gap-1 font-body text-sm font-normal text-light-on-surface-variant">
-                    <Link href="/products/petal-drop-gold-hoops" onClick={close} className="py-0.5 hover:text-forest-ink transition-colors">
-                      Earrings
-                    </Link>
-                    <Link href="/products/sunburst-pink-signet" onClick={close} className="py-0.5 hover:text-forest-ink transition-colors">
-                      Rings
-                    </Link>
-                    <Link href="/products/daydream-charm-necklace" onClick={close} className="py-0.5 hover:text-forest-ink transition-colors">
-                      Necklace
-                    </Link>
-                    <Link href="/products/cherry-pearl-bracelet" onClick={close} className="py-0.5 hover:text-forest-ink transition-colors">
-                      Bracelets
-                    </Link>
+                    {subLinks.map(({ h, label }) => (
+                      <Link key={h} href={`/products/${h}`} onClick={close} className="py-0.5 hover:text-forest-ink transition-colors">
+                        {label}
+                      </Link>
+                    ))}
                   </div>
                 </div>
-                <Link href="/products/golden-hour-trio-bundle" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                  Gift Box
-                </Link>
+                {bundleHandle && (
+                  <Link href={`/products/${bundleHandle}`} onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
+                    Gift Box
+                  </Link>
+                )}
                 <Link href="/profile#wishlist" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
                   Wishlist
                 </Link>

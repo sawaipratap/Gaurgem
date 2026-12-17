@@ -1,4 +1,4 @@
-import { PRODUCTS, ProductItem } from './catalog';
+import { PRODUCTS, ProductCategory, ProductItem } from './catalog';
 
 export interface ShopifyConfig {
   storeDomain: string;
@@ -7,8 +7,8 @@ export interface ShopifyConfig {
 }
 
 export function getShopifyConfig(): ShopifyConfig {
-  const storeDomain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || '';
-  const storefrontToken = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN || '';
+  const storeDomain = (process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || '').trim();
+  const storefrontToken = (process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN || '').trim();
   return {
     storeDomain,
     storefrontToken,
@@ -16,106 +16,125 @@ export function getShopifyConfig(): ShopifyConfig {
   };
 }
 
-/**
- * Queries the Shopify Storefront GraphQL API if a handle & token are configured,
- * otherwise returns the local Gaurgem storefront catalog seamlessly.
- */
-export async function fetchStorefrontProducts(): Promise<ProductItem[]> {
-  const { storeDomain, storefrontToken, isConnected } = getShopifyConfig();
-  if (!isConnected) {
-    return PRODUCTS;
-  }
-
-  try {
-    const endpoint = `https://${storeDomain}/api/2025-01/graphql.json`;
-    const query = `
-      query GaurgemProducts {
-        products(first: 12) {
-          edges {
-            node {
-              id
-              handle
-              title
-              description
-              productType
-              images(first: 3) {
-                edges {
-                  node {
-                    url
-                    altText
-                  }
-                }
-              }
-              variants(first: 5) {
-                edges {
-                  node {
-                    id
-                    title
-                    price {
-                      amount
-                    }
-                    compareAtPrice {
-                      amount
-                    }
-                  }
-                }
-              }
-            }
+const QUERY = `
+  query GaurgemProducts {
+    products(first: 100) {
+      nodes {
+        id
+        handle
+        title
+        description
+        productType
+        tags
+        collections(first: 1) { nodes { title } }
+        images(first: 5) { nodes { url altText } }
+        variants(first: 20) {
+          nodes {
+            id
+            title
+            availableForSale
+            price { amount }
+            compareAtPrice { amount }
           }
         }
       }
-    `;
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Shopify-Storefront-Access-Token': storefrontToken,
-      },
-      body: JSON.stringify({ query }),
-      next: { revalidate: 60 },
-    });
-
-    if (!res.ok) return PRODUCTS;
-    const json = await res.json();
-    const edges = json?.data?.products?.edges;
-    if (!Array.isArray(edges) || edges.length === 0) return PRODUCTS;
-
-    return edges.map(({ node }: { node: Record<string, unknown> }, idx: number) => {
-      const fallback = PRODUCTS[idx % PRODUCTS.length];
-      const variantsEdges = (node.variants as { edges: { node: Record<string, unknown> }[] })?.edges || [];
-      const firstVariant = variantsEdges[0]?.node;
-      const priceObj = firstVariant?.price as { amount?: string } | undefined;
-      const compareObj = firstVariant?.compareAtPrice as { amount?: string } | undefined;
-      const imageEdges = (node.images as { edges: { node: { url: string; altText?: string } }[] })?.edges || [];
-
-      return {
-        ...fallback,
-        id: String(node.id || fallback.id),
-        handle: String(node.handle || fallback.handle),
-        title: String(node.title || fallback.title),
-        shortTitle: String(node.title || fallback.shortTitle),
-        description: String(node.description || fallback.description),
-        priceInr: priceObj?.amount ? Math.round(Number(priceObj.amount)) : fallback.priceInr,
-        compareAtPriceInr: compareObj?.amount ? Math.round(Number(compareObj.amount)) : fallback.compareAtPriceInr,
-        images:
-          imageEdges.length > 0
-            ? imageEdges.map((img) => ({
-                url: img.node.url,
-                alt: img.node.altText || String(node.title || fallback.title),
-              }))
-            : fallback.images,
-        variants:
-          variantsEdges.length > 0
-            ? variantsEdges.map((v) => ({
-                id: String(v.node.id),
-                label: String(v.node.title || 'Standard'),
-                shopifyVariantId: String(v.node.id),
-              }))
-            : fallback.variants,
-      };
-    });
-  } catch {
-    return PRODUCTS;
+    }
   }
+`;
+
+interface ShopifyNode {
+  id: string;
+  handle: string;
+  title: string;
+  description: string;
+  productType: string;
+  tags: string[];
+  collections: { nodes: { title: string }[] };
+  images: { nodes: { url: string; altText: string | null }[] };
+  variants: {
+    nodes: {
+      id: string;
+      title: string;
+      availableForSale: boolean;
+      price: { amount: string };
+      compareAtPrice: { amount: string } | null;
+    }[];
+  };
+}
+
+function inferCategory(node: ShopifyNode): ProductCategory {
+  const text = `${node.productType} ${node.tags.join(' ')} ${node.title}`.toLowerCase();
+  if (/bundle|trio|\bset\b|combo/.test(text)) return 'bundles';
+  if (/earring|hoop|stud|jhumk/.test(text)) return 'earrings';
+  if (/bracelet|bangle|anklet/.test(text)) return 'bracelets';
+  if (/necklace|chain|pendant|choker/.test(text)) return 'necklaces';
+  if (/\bring|signet/.test(text)) return 'rings';
+  return 'earrings';
+}
+
+function mapNode(node: ShopifyNode): ProductItem {
+  // Local catalog entry (matched by handle) supplies copy Shopify doesn't hold: care, badges, shipping.
+  const local = PRODUCTS.find((p) => p.handle === node.handle);
+  const category = local?.category ?? inferCategory(node);
+  const variants = node.variants.nodes;
+  const first = variants[0];
+  const price = first ? Math.round(Number(first.price.amount)) : (local?.priceInr ?? 0);
+  const compare = first?.compareAtPrice ? Math.round(Number(first.compareAtPrice.amount)) : undefined;
+  const save = compare && compare > price ? `Save ${Math.round(((compare - price) / compare) * 100)}%` : undefined;
+
+  return {
+    id: node.id,
+    handle: node.handle,
+    category,
+    categoryLabel: (node.productType || local?.categoryLabel || category).toLowerCase(),
+    collectionName: node.collections.nodes[0]?.title || local?.collectionName || 'The Bloom Avenue Drop',
+    title: node.title,
+    shortTitle: node.title,
+    priceInr: price,
+    compareAtPriceInr: compare,
+    saveBadge: save,
+    badge: local?.badge,
+    description: node.description || local?.description || '',
+    materialsCare: local?.materialsCare || 'Care details coming soon.',
+    shippingInfo: local?.shippingInfo || 'Dispatched within 24 hours with free gift wrapping.',
+    images:
+      node.images.nodes.length > 0
+        ? node.images.nodes.map((img) => ({ url: img.url, alt: img.altText || node.title }))
+        : (local?.images ?? [{ url: '/assets/stock/flower-sticker.jpg', alt: node.title }]),
+    variants:
+      variants.length > 0
+        ? variants.map((v) => ({
+            id: v.id,
+            label: v.title === 'Default Title' ? 'Standard' : v.title,
+            shopifyVariantId: v.id,
+            priceDeltaInr: Math.round(Number(v.price.amount)) - price,
+          }))
+        : (local?.variants ?? []),
+  };
+}
+
+/**
+ * Loads the whole catalog from the Shopify Storefront API (product images come from
+ * Shopify's CDN). Without credentials it returns the local sample catalog for development.
+ */
+export async function fetchStorefrontProducts(): Promise<ProductItem[]> {
+  const { storeDomain, storefrontToken, isConnected } = getShopifyConfig();
+  if (!isConnected) return PRODUCTS;
+
+  // Connected: only ever show real store data. Failures throw (a deploy fails loudly, and a
+  // later revalidation keeps serving the last good page) instead of showing fake products.
+  const res = await fetch(`https://${storeDomain}/api/2025-01/graphql.json`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Shopify-Storefront-Access-Token': storefrontToken,
+    },
+    body: JSON.stringify({ query: QUERY }),
+    next: { revalidate: 60 },
+  });
+  if (!res.ok) throw new Error(`Shopify Storefront API responded ${res.status}. Check the store domain and token.`);
+  const json = await res.json();
+  if (json?.errors?.length) throw new Error(`Shopify Storefront API error: ${json.errors[0]?.message}`);
+  const nodes: ShopifyNode[] = json?.data?.products?.nodes ?? [];
+  return nodes.filter((n) => n.variants.nodes.length > 0).map(mapNode);
 }

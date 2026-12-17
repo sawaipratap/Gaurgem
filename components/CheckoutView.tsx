@@ -5,15 +5,18 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { BRAND_ASSETS } from '@/lib/catalog';
+import { createShopifyCheckout } from '@/lib/checkout';
+import { getShopifyConfig } from '@/lib/shopify';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreProvider';
 
 export function CheckoutView() {
   const router = useRouter();
+  const connected = getShopifyConfig().isConnected;
   const { cart, cartSubtotalInr, giftNote, profile, placeOrder, formatPrice } = useStore();
 
   const [fullName, setFullName] = useState(profile.name);
-  const [email, setEmail] = useState(profile.email);
+  const [email, setEmail] = useState(connected ? '' : profile.email);
   const [street, setStreet] = useState(profile.street);
   const [city, setCity] = useState(profile.city);
   const [pinCode, setPinCode] = useState(profile.pinCode);
@@ -23,9 +26,10 @@ export function CheckoutView() {
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoFeedback, setPromoFeedback] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
-  const discountInr = appliedPromo === 'BLOOM10' ? Math.round(cartSubtotalInr * 0.1) : 0;
-  const shippingInr = shippingMethod === 'express' ? 0 : 99;
+  const discountInr = !connected && appliedPromo === 'BLOOM10' ? Math.round(cartSubtotalInr * 0.1) : 0;
+  const shippingInr = connected ? 0 : shippingMethod === 'express' ? 0 : 99;
   const totalInr = Math.max(0, cartSubtotalInr - discountInr + shippingInr);
 
   const handleApplyPromo = () => {
@@ -34,7 +38,11 @@ export function CheckoutView() {
       setPromoFeedback('Enter BLOOM10 for 10% off.');
       return;
     }
-    if (code === 'BLOOM10') {
+    if (connected) {
+      // Real discount codes are validated by Shopify at checkout.
+      setAppliedPromo(code);
+      setPromoFeedback(`${code} will be applied at secure checkout.`);
+    } else if (code === 'BLOOM10') {
       setAppliedPromo('BLOOM10');
       setPromoFeedback('BLOOM10 applied — 10% off your keepsakes!');
     } else {
@@ -43,10 +51,28 @@ export function CheckoutView() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0 || submitting) return;
     setSubmitting(true);
+    setCheckoutError(null);
+
+    if (connected) {
+      const result = await createShopifyCheckout({
+        lines: cart.map((i) => ({ variantId: i.shopifyVariantId, quantity: i.quantity })),
+        email,
+        giftNote,
+        promoCode: appliedPromo || undefined,
+      });
+      if (result.ok) {
+        window.location.href = result.url;
+      } else {
+        setCheckoutError(result.error);
+        setSubmitting(false);
+      }
+      return;
+    }
+
     const createdOrder = placeOrder({
       name: fullName,
       email,
@@ -132,9 +158,10 @@ export function CheckoutView() {
               {/* Contact & Shipping */}
               <section className="rounded-2xl bg-cream-paper p-5 flex flex-col gap-4">
                 <h2 className="font-headline text-xl font-semibold text-forest-ink">
-                  Contact &amp; Delivery Address
+                  {connected ? 'Contact' : 'Contact & Delivery Address'}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {!connected && (
                   <label className="flex flex-col gap-1">
                     <span className="font-label text-xs font-semibold text-forest-deep">
                       Full Name
@@ -147,19 +174,23 @@ export function CheckoutView() {
                       className="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2.5 text-sm focus:border-coral-red focus:outline-none"
                     />
                   </label>
+                  )}
                   <label className="flex flex-col gap-1">
                     <span className="font-label text-xs font-semibold text-forest-deep">
                       Email
                     </span>
                     <input
                       type="email"
-                      required
+                      required={!connected}
+                      placeholder={connected ? 'Optional — you can enter it at checkout' : undefined}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2.5 text-sm focus:border-coral-red focus:outline-none"
                     />
                   </label>
                 </div>
+                {!connected && (
+                  <>
                 <label className="flex flex-col gap-1">
                   <span className="font-label text-xs font-semibold text-forest-deep">
                     Street Address
@@ -199,8 +230,12 @@ export function CheckoutView() {
                     />
                   </label>
                 </div>
+                  </>
+                )}
               </section>
 
+              {!connected && (
+              <>
               {/* Shipping Method */}
               <section className="rounded-2xl bg-cream-paper p-5 flex flex-col gap-2.5">
                 <h2 className="font-headline text-xl font-semibold text-forest-ink">
@@ -299,6 +334,8 @@ export function CheckoutView() {
                   ))}
                 </div>
               </section>
+              </>
+              )}
             </div>
 
             {/* Order Summary */}
@@ -341,7 +378,7 @@ export function CheckoutView() {
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Promo (BLOOM10)"
+                    placeholder={connected ? 'Discount code' : 'Promo (BLOOM10)'}
                     className="min-w-0 flex-1 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 text-xs focus:border-coral-red focus:outline-none"
                   />
                   <button
@@ -371,7 +408,7 @@ export function CheckoutView() {
                 <div className="flex justify-between">
                   <span>Shipping</span>
                   <span className="text-forest-deep font-semibold">
-                    {shippingInr === 0 ? 'FREE' : formatPrice(shippingInr)}
+                    {connected ? 'Calculated at checkout' : shippingInr === 0 ? 'FREE' : formatPrice(shippingInr)}
                   </span>
                 </div>
                 <div className="flex justify-between font-headline text-lg font-semibold pt-1">
@@ -385,8 +422,19 @@ export function CheckoutView() {
                 disabled={submitting}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-forest-deep active:scale-95 transition-all duration-150 cursor-pointer disabled:opacity-60"
               >
-                <span>Place Order • {formatPrice(totalInr, true)}</span>
+                <span>
+                  {connected
+                    ? submitting
+                      ? 'Opening secure checkout…'
+                      : `Continue to secure payment • ${formatPrice(totalInr, true)}`
+                    : `Place Order • ${formatPrice(totalInr, true)}`}
+                </span>
               </button>
+              {checkoutError && (
+                <p role="alert" className="text-xs font-medium text-coral-red">
+                  {checkoutError}
+                </p>
+              )}
             </aside>
           </form>
         )}

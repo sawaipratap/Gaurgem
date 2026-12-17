@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Archivo, Gelasio, Proza_Libre, Fragment_Mono } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/components/StoreProvider';
+import { fetchStorefrontProducts } from '@/lib/shopify';
 
 const archivo = Archivo({
   subsets: ['latin'],
@@ -52,7 +53,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const products = await fetchStorefrontProducts();
   return (
     <html
       lang="en"
@@ -62,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="bg-brand-green text-forest-ink font-body antialiased min-h-screen flex flex-col"
       >
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider products={products}>{children}</StoreProvider>
       </body>
     </html>
   );
