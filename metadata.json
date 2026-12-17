@@ -1,0 +1,6 @@
+{
+  "name": "Gaurgem Jewellery",
+  "description": "Playful keepsakes and editorial adornments — hand-finished floral hoops, enamel charms, and sunlit signets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

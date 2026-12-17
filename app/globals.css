@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-green: #005A32;
+  --color-butter-yellow: #F3F6F0;
+  --color-cobalt-blue: #1F2F5B;
+  --color-sky-blue: #B2D5E9;
+  --color-coral-red: #D95046;
+  --color-forest-ink: #00210C;
+  --color-forest-deep: #075228;
+  --color-cream-paper: #FAFDF6;
+  --color-blush-tint: #FFEDEA;
+  --color-light-primary: #25683C;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #408253;
+  --color-light-on-primary-container: #F6FFF3;
+  --color-light-secondary: #416374;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #C4E8FC;
+  --color-light-on-secondary-container: #0F3444;
+  --color-light-tertiary: #AA2E28;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #CC463D;
+  --color-light-on-tertiary-container: #FFFBFF;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #F7FAF4;
+  --color-light-on-background: #191D19;
+  --color-light-surface: #F7FAF4;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F5EE;
+  --color-light-surface-container: #ECEFE8;
+  --color-light-surface-container-high: #E6E9E3;
+  --color-light-on-surface: #191D19;
+  --color-light-surface-variant: #DCE5D9;
+  --color-light-on-surface-variant: #404940;
+  --color-light-outline: #707970;
+  --color-light-outline-variant: #C0C9BE;
+
+  --font-display: var(--font-archivo), "Gelasio", sans-serif;
+  --font-headline: var(--font-archivo), "Gelasio", sans-serif;
+  --font-title: var(--font-gelasio), Georgia, serif;
+  --font-body: var(--font-proza), system-ui, sans-serif;
+  --font-label: var(--font-proza), system-ui, sans-serif;
+  --font-mono: var(--font-fragment-mono), monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display, .font-headline {
+    font-family: var(--font-archivo), "Archivo", sans-serif;
+    font-stretch: 125%;
+  }
+}
+
+@keyframes flower-wiggle {
+  0%, 100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.06);
+  }
+}
+
+.flower-hover:hover {
+  animation: flower-wiggle 0.45s ease-in-out;
+}
