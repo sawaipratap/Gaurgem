@@ -11,3 +11,4 @@ screens/
 .claude/
 *.tsbuildinfo
 certificates/
+.vercel

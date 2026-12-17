@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -14,6 +14,10 @@ export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: bo
   const { products, bagCount, setIsMenuOpen, setIsCartOpen, formatPrice } = useStore();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    setSignedIn(document.cookie.split('; ').some((c) => c.startsWith('ga_in=')));
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,7 +78,7 @@ export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: bo
           <div className="flex items-center gap-2">
             <Link
               href="/profile"
-              aria-label="Sign in or view your account"
+              aria-label={signedIn ? 'Your account' : 'Sign in'}
               className="sm:hidden w-10 h-10 rounded-full bg-butter-yellow text-forest-ink flex items-center justify-center hover:bg-blush-tint transition-colors duration-150"
             >
               <User className="w-5 h-5" />
@@ -83,7 +87,7 @@ export function StoreHeader({ showAnnouncement = true }: { showAnnouncement?: bo
               href="/profile"
               className="hidden sm:inline-flex h-10 px-4 rounded-full bg-butter-yellow text-forest-ink items-center font-label text-sm font-semibold hover:bg-blush-tint transition-colors duration-150 -ml-1"
             >
-              Sign in
+              {signedIn ? 'Account' : 'Sign in'}
             </Link>
             <button
               type="button"

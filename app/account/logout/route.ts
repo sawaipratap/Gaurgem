@@ -22,6 +22,6 @@ export async function GET(req: Request) {
   }
 
   const res = NextResponse.redirect(target);
-  for (const n of [COOKIE.access, COOKIE.refresh, COOKIE.idToken, COOKIE.expires, COOKIE.oauth]) res.cookies.delete(n);
+  for (const n of [COOKIE.access, COOKIE.refresh, COOKIE.idToken, COOKIE.expires, COOKIE.oauth, COOKIE.signedIn]) res.cookies.delete(n);
   return res;
 }

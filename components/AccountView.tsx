@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { CustomerOrder, CustomerProfile } from '@/lib/customer-account';
 import { StoreHeader } from './StoreHeader';
 import { StoreFooter } from './StoreFooter';
+import { saveName } from '@/lib/account-actions';
 
 const button =
   'inline-flex items-center justify-center px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-forest-deep transition-colors';
@@ -86,6 +87,36 @@ export function AccountView({
             Sign out
           </a>
         </div>
+      </section>
+
+      <section id="details" className="rounded-2xl bg-cream-paper p-6 flex flex-col gap-3">
+        <h2 className="font-headline text-xl font-semibold">Your details</h2>
+        <form action={saveName} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+          <label className="flex flex-col gap-1 text-xs font-semibold">
+            First name
+            <input
+              name="firstName"
+              required
+              maxLength={60}
+              defaultValue={profile.firstName ?? ''}
+              autoComplete="given-name"
+              className="rounded-xl bg-blush-tint px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-light-primary"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold">
+            Last name
+            <input
+              name="lastName"
+              maxLength={60}
+              defaultValue={profile.lastName ?? ''}
+              autoComplete="family-name"
+              className="rounded-xl bg-blush-tint px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-light-primary"
+            />
+          </label>
+          <button type="submit" className={button}>
+            Save
+          </button>
+        </form>
       </section>
 
       <section id="orders" className="rounded-2xl bg-cream-paper p-6 flex flex-col gap-4">

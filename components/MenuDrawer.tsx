@@ -71,7 +71,7 @@ export function MenuDrawer() {
 
               <nav className="flex flex-col gap-2 font-headline text-base font-semibold text-forest-ink">
                 <Link href="/profile" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                  Sign in / My Account
+                  My Account
                 </Link>
                 <div className="flex flex-col gap-1 py-1">
                   <Link href="/#bloom-collection" onClick={close} className="hover:text-light-tertiary transition-colors">

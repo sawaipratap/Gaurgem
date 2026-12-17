@@ -13,6 +13,7 @@ export const COOKIE = {
   refresh: 'ga_refresh',
   idToken: 'ga_id',
   expires: 'ga_exp',
+  signedIn: 'ga_in', // readable by the browser (no token): lets the header show "Account"
 } as const;
 
 const shop = () => (process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || '').trim();
@@ -128,6 +129,7 @@ export function sessionCookies(origin: string, t: TokenSet, previous?: { refresh
     { name: COOKIE.access, value: t.access_token, options: cookieOptions(origin, refreshAge) },
     { name: COOKIE.expires, value: String(Date.now() + t.expires_in * 1000 - 60_000), options: cookieOptions(origin, refreshAge) },
   ];
+  out.push({ name: COOKIE.signedIn, value: '1', options: { ...cookieOptions(origin, refreshAge), httpOnly: false } });
   const refresh = t.refresh_token ?? previous?.refresh;
   const id = t.id_token ?? previous?.idToken;
   if (refresh) out.push({ name: COOKIE.refresh, value: refresh, options: cookieOptions(origin, refreshAge) });
@@ -181,6 +183,19 @@ export interface CustomerOrder {
   fulfillmentStatus: string | null;
   total: { amount: string; currencyCode: string };
   items: { title: string; quantity: number; image: string | null }[];
+}
+
+export async function updateCustomerName(accessToken: string, firstName: string, lastName: string) {
+  const data = await customerQuery<{
+    customerUpdate: { userErrors: { message: string }[] };
+  }>(
+    accessToken,
+    `mutation { customerUpdate(input: { firstName: ${JSON.stringify(firstName)}, lastName: ${JSON.stringify(lastName)} }) {
+      userErrors { message }
+    } }`,
+  );
+  const err = data.customerUpdate?.userErrors?.[0]?.message;
+  if (err) throw new Error(err);
 }
 
 export async function getCustomerProfile(accessToken: string): Promise<CustomerProfile> {
