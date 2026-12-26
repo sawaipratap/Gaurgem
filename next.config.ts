@@ -32,6 +32,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // One canonical address: www.gaurgem.in -> gaurgem.in (keeps the path and query).
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{type: 'host', value: 'www.gaurgem.in'}],
+        destination: 'https://gaurgem.in/:path*',
+        permanent: true,
+      },
+    ];
+  },
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     if (dev && process.env.DISABLE_HMR === 'true') {
