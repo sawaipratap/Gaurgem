@@ -242,7 +242,7 @@ export function ShoppingBagView() {
 
       <footer className="bg-forest-deep text-cream-paper py-6 px-4 text-center">
         <p className="font-body text-xs font-semibold">
-          © 2026 Gaurgem Jewellery • hello@gaurgem.in
+          © {new Date().getFullYear()} Gaurgem Jewellery • hello@gaurgem.in
         </p>
       </footer>
     </div>

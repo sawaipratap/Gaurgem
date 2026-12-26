@@ -85,24 +85,15 @@ export function MenuDrawer() {
                     ))}
                   </div>
                 </div>
-                <Link href="/profile#wishlist" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                  Wishlist
-                </Link>
                 <Link href="/profile#orders" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
                   My Orders
-                </Link>
-                <Link href="/settings#privacy" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                  My Refund
                 </Link>
                 <Link href="/#review-form" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
                   Contact Us
                 </Link>
-                <Link href="/settings" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                  Settings
-                </Link>
-                <Link href="/settings#privacy" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
-                  Terms &amp; Policies
-                </Link>
+                <a href="/policies/privacy" onClick={close} className="py-1 hover:text-light-tertiary transition-colors">
+                  Privacy Policy
+                </a>
               </nav>
             </div>
 

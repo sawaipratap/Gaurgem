@@ -294,7 +294,7 @@ export function ProductDetailView({ product }: { product: ProductItem }) {
             />
           </Link>
           <p className="font-body text-xs font-semibold">
-            © 2026 Gaurgem Jewellery • hello@gaurgem.in
+            © {new Date().getFullYear()} Gaurgem Jewellery • hello@gaurgem.in
           </p>
         </div>
       </footer>

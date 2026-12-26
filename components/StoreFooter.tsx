@@ -51,10 +51,10 @@ export function StoreFooter() {
             />
           </Link>
           <div className="flex flex-col md:items-end gap-1 text-xs font-semibold text-cream-paper">
-            <span>© 2026 Gaurgem Jewellery</span>
-            <Link href="/settings" className="hover:text-butter-yellow">
-              Terms, Privacy &amp; Care Policies
-            </Link>
+            <span>© {new Date().getFullYear()} Gaurgem Jewellery</span>
+            <a href="/policies/privacy" className="hover:text-butter-yellow">
+              Privacy Policy
+            </a>
           </div>
         </div>
       </div>
